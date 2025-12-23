@@ -1,0 +1,144 @@
+--[[
+    GHOST HUB - MINECRAFT SUPREME (ZERO DELAY)
+    O Ataque mais rápido para Mobile com Design da Foto
+]]
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local VirtualUser = game:GetService("VirtualUser")
+local RunService = game:GetService("RunService")
+
+_G.GhostActive = false
+
+-- ===============================================================
+-- MOTOR DE ATAQUE: REMOÇÃO TOTAL DE DELAY
+-- ===============================================================
+RunService.Stepped:Connect(function()
+    if _G.GhostActive then
+        pcall(function()
+            -- 1. Clique Físico sem Intervalo (60 cliques/seg)
+            VirtualUser:CaptureController()
+            VirtualUser:ClickButton1(Vector2.new(9e9, 9e9))
+            
+            -- 2. Bypass do Delay de Ataque do Blox Fruits
+            local combat = LocalPlayer.PlayerScripts:FindFirstChild("CombatFramework")
+            if combat then
+                local cf = require(combat)
+                if cf and cf.activeController then
+                    -- Força o intervalo entre golpes para ZERO
+                    cf.activeController.attackInterval = 0
+                    cf.activeController.maxCombo = 1
+                    cf.activeController:attack()
+                    
+                    -- Aumenta o alcance para garantir o Hit (Instant Kill)
+                    cf.activeController.hitboxMagnitude = 55
+                end
+            end
+            
+            -- 3. Registro de Dano Direto (Mais Poder)
+            game:GetService("ReplicatedStorage").RigControllerEvent:FireServer("attack")
+        end)
+    end
+end)
+
+-- ===============================================================
+-- INTERFACE MINECRAFT DESIGN (IGUAL À TUA FOTO)
+-- ===============================================================
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "GhostMinecraft"
+ScreenGui.Parent = game.CoreGui
+ScreenGui.ResetOnSpawn = false
+
+-- Frame Principal
+local MainFrame = Instance.new("Frame")
+MainFrame.Size = UDim2.new(0, 320, 0, 160)
+MainFrame.Position = UDim2.new(0.5, -160, 0.5, -80)
+MainFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+MainFrame.BorderSizePixel = 4
+MainFrame.Draggable = true
+MainFrame.Active = true
+MainFrame.Parent = ScreenGui
+
+-- Fundo Cinza Pixelado
+local InnerFrame = Instance.new("Frame")
+InnerFrame.Size = UDim2.new(1, -8, 1, -8)
+InnerFrame.Position = UDim2.new(0, 4, 0, 4)
+InnerFrame.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+InnerFrame.BorderSizePixel = 0
+InnerFrame.Parent = MainFrame
+
+-- Topo Preto
+local TitleBar = Instance.new("Frame")
+TitleBar.Size = UDim2.new(1, 0, 0, 45)
+TitleBar.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+TitleBar.BorderSizePixel = 0
+TitleBar.Parent = InnerFrame
+
+local Title = Instance.new("TextLabel")
+Title.Text = "Ghost Hub - Fast Attack"
+Title.Font = Enum.Font.Arcade
+Title.TextColor3 = Color3.fromRGB(0, 255, 0)
+Title.TextSize = 22
+Title.Size = UDim2.new(1, -50, 1, 0)
+Title.BackgroundTransparency = 1
+Title.Parent = TitleBar
+
+-- Botão de Fechar
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Text = "X"
+CloseBtn.Font = Enum.Font.Arcade
+CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseBtn.Size = UDim2.new(0, 35, 0, 35)
+CloseBtn.Position = UDim2.new(1, -40, 0, 5)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(200, 0, 0)
+CloseBtn.BorderSizePixel = 2
+CloseBtn.Parent = TitleBar
+
+-- Legendas da Foto
+local InfoText = Instance.new("TextLabel")
+InfoText.Text = "100% Sin Delay\n+ Instant Kill"
+InfoText.Font = Enum.Font.Arcade
+InfoText.TextColor3 = Color3.fromRGB(200, 200, 200)
+InfoText.TextSize = 14
+InfoText.Size = UDim2.new(0, 120, 0, 50)
+InfoText.Position = UDim2.new(0, 10, 0, 70)
+InfoText.BackgroundTransparency = 1
+InfoText.Parent = InnerFrame
+
+-- Botão de Ativação Azul
+local ToggleBtn = Instance.new("TextButton")
+ToggleBtn.Text = "Fast Attack (Desativado)"
+ToggleBtn.Font = Enum.Font.Arcade
+ToggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+ToggleBtn.TextSize = 16
+ToggleBtn.Size = UDim2.new(0, 180, 0, 45)
+ToggleBtn.Position = UDim2.new(1, -190, 0, 75)
+ToggleBtn.BackgroundColor3 = Color3.fromRGB(30, 100, 200)
+ToggleBtn.BorderSizePixel = 3
+ToggleBtn.Parent = InnerFrame
+
+-- Botão flutuante para reabrir
+local OpenBtn = Instance.new("TextButton")
+OpenBtn.Text = "GHOST"
+OpenBtn.Font = Enum.Font.Arcade
+OpenBtn.Size = UDim2.new(0, 80, 0, 40)
+OpenBtn.Position = UDim2.new(0, 10, 0.5, -20)
+OpenBtn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+OpenBtn.TextColor3 = Color3.fromRGB(0, 255, 0)
+OpenBtn.Visible = false
+OpenBtn.Parent = ScreenGui
+
+-- LÓGICA
+ToggleBtn.MouseButton1Click:Connect(function()
+    _G.GhostActive = not _G.GhostActive
+    if _G.GhostActive then
+        ToggleBtn.Text = "Fast Attack (Ativado)"
+        ToggleBtn.BackgroundColor3 = Color3.fromRGB(50, 150, 50)
+    else
+        ToggleBtn.Text = "Fast Attack (Desativado)"
+        ToggleBtn.BackgroundColor3 = Color3.fromRGB(30, 100, 200)
+    end
+end)
+
+CloseBtn.MouseButton1Click:Connect(function() MainFrame.Visible = false OpenBtn.Visible = true end)
+OpenBtn.MouseButton1Click:Connect(function() MainFrame.Visible = true OpenBtn.Visible = false end)
